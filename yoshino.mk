@@ -249,6 +249,10 @@ PRODUCT_PACKAGES += \
     android.hardware.sensors@1.0-impl:64 \
     android.hardware.sensors@1.0-service
 
+# Settings
+PRODUCT_PACKAGES += \
+    YoshinoSettingsOverlay
+
 # SimDetect
 PRODUCT_PACKAGES += \
     SimDetect

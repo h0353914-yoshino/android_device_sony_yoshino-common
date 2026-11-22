@@ -1,0 +1,8 @@
+// 移植自 mirvora/android_device_sony_lilac（bee51fe，JustinLin099）
+cc_library_shared {
+    name: "libfpc_wakeup_shim",
+    vendor: true,
+    compile_multilib: "64",
+    stl: "none",
+    srcs: ["wakeup.c"],
+}

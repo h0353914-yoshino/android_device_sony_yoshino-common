@@ -155,6 +155,10 @@ DEVICE_PACKAGE_OVERLAYS += \
 
 PRODUCT_ENFORCE_RRO_TARGETS := *
 
+# Fingerprint
+PRODUCT_PACKAGES += \
+    libfpc_wakeup_shim
+
 # OMX
 PRODUCT_PACKAGES += \
     libc2dcolorconvert \

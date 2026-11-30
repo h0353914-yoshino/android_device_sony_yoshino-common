@@ -14,7 +14,8 @@ PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := true
 PRODUCT_PACKAGES += \
     audio.primary.msm8998 \
     audio.r_submix.default \
-    audio.usb.default
+    audio.usb.default \
+    sound_trigger.primary.msm8998
 
 PRODUCT_PACKAGES += \
     libaudio-resampler \
@@ -233,6 +234,7 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/google/pixel/power-libperfmgr \
     hardware/lineage/interfaces/power-libperfmgr \
     hardware/qcom-caf/common/libqti-perfd-client \
+    vendor/qcom/opensource/audio-hal/st-hal \
     vendor/sony/libqdp \
     vendor/sony/secd
 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- OTA 更新網址。超過屬性值長度上限，所以用資源 overlay 設定，不用 lineage.updater.uri -->
+    <string name="updater_server_url" translatable="false">https://raw.githubusercontent.com/h0353914-yoshino/lineageos-releases/lineage-24.0/{device}.json</string>
+
+    <!-- 「近期變更」按鈕開啟 GitHub 發布頁 -->
+    <string name="menu_changelog_url" translatable="false">https://github.com/h0353914-yoshino/lineageos-releases/releases</string>
+</resources>

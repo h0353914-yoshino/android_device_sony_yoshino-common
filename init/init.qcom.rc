@@ -709,10 +709,12 @@ on property:vendor.radio.multisim.config=*
     setprop persist.radio.multisim.config ${vendor.radio.multisim.config}
 
 on property:vendor.radio.multisim.config=ss
+    write /sys/module/sim_detect/parameters/slot_mask 1
     setprop persist.vendor.radio.block_allow_data 1
     start vendor.qcrild
 
 on property:vendor.radio.multisim.config=dsds
+    write /sys/module/sim_detect/parameters/slot_mask 3
     setprop persist.vendor.radio.block_allow_data 0
     start vendor.qcrild
     start vendor.qcrild2

@@ -1,0 +1,20 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+android_app {
+    name: "DeviceTuning",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    platform_apis: true,
+    certificate: "platform",
+    system_ext_specific: true,
+    privileged: true,
+    static_libs: [
+        "androidx.preference_preference",
+        "SettingsLibCollapsingToolbarBaseActivity",
+        "SettingsLibLayoutPreference",
+        "SettingsLibSelectorWithWidgetPreference",
+        "SettingsLibSettingsTheme",
+    ],
+}

@@ -27,3 +27,8 @@ allow vendor_init proc_vendor_sched:file w_file_perms;
 # Allow vendor_init to start the memlat governor, which creates
 # per-CPU kernel perf counters in the writer's context
 allow vendor_init self:perf_event cpu;
+
+# 效能調校節點：開機套用降壓／超頻，並把擁有者改成 system
+allow vendor_init sysfs_device_tuning:file { w_file_perms setattr getattr };
+# GPU 最高頻率
+allow vendor_init sysfs_kgsl:file w_file_perms;

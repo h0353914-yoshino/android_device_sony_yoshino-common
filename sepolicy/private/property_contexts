@@ -1,0 +1,1 @@
+persist.sys.tune.gpu_max    u:object_r:device_tuning_prop:s0 exact int

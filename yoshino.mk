@@ -85,6 +85,10 @@ PRODUCT_PACKAGES += \
     ipacm \
     IPACM_cfg.xml
 
+# Keymaster
+PRODUCT_PACKAGES += \
+    android.hardware.keymaster@3.0-service.yoshino
+
 # Lights
 PRODUCT_PACKAGES += \
     android.hardware.light-service.lineage

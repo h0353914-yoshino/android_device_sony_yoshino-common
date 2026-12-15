@@ -665,14 +665,10 @@ vendor/etc/msm_irqbalance.conf|83b18f58c3a5bad615972fb5dca4f84dff82787e|3a6df5f5
 system/usr/keylayout/gpio-keys.kl:vendor/usr/keylayout/gpio-keys.kl
 
 # Keymaster - from mermaid - 53.1.A.3.105
-vendor/bin/hw/android.hardware.keymaster@3.0-service-qti|de22b6873a674d48959ac5885b49cbff417b287a
 vendor/lib64/hw/android.hardware.keymaster@3.0-impl-qti.so;SYMLINK=vendor/lib64/android.hardware.keymaster@3.0-impl-qti.so|775c63b1a2f31b58472e4a691ad9dafc39e69c49
 vendor/lib64/libkeymasterdeviceutils.so|80b7fc2402eabbf120f121a400f8348592f39b5d
 vendor/lib64/libkeymasterprovision.so|6ac586cd320918a60d666a97436c6696e982685e
 vendor/lib64/libkeymasterutils.so|f2a26b5a54c0c3202ef6b3b5c8caa43460ef9902
-
-# Keymaster (init)
-vendor/etc/init/android.hardware.keymaster@3.0-service-qti.rc
 
 # Keymaster (firmware)
 system/etc/firmware/cmnlib.b00:vendor/etc/firmware/cmnlib.b00

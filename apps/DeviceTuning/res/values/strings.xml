@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Performance tuning</string>
+    <string name="app_summary">CPU and GPU voltage and frequency</string>
+    <string name="profile_stock">Stock</string>
+    <string name="profile_stock_summary">Factory voltage and frequency</string>
+    <string name="profile_uv">Power saving (no overclock)</string>
+    <string name="profile_uv_summary">Undervolt only</string>
+    <string name="profile_fb48">Power saving</string>
+    <string name="profile_fb48_summary">Undervolt and overclock</string>
+    <string name="profile_custom">Custom</string>
+    <string name="profile_custom_summary">Drag the points of the curves</string>
+    <string name="overclock">CPU overclock</string>
+    <string name="overclock_summary">No extra voltage. May crash on some chips.</string>
+    <string name="cpu_little">CPU little cores</string>
+    <string name="cpu_big">CPU big cores</string>
+    <string name="gpu">GPU</string>
+    <string name="max_freq">Maximum frequency</string>
+    <string name="no_limit">No limit</string>
+    <string name="curve_hint">Drag a point up or down to change its voltage.</string>
+    <string name="curve_point">%1$d MHz · %2$d mV (stock %3$d)</string>
+    <string name="unavailable">Not supported by this kernel</string>
+    <string name="apply">Apply custom curves</string>
+    <string name="keep_title">Keep these settings?</string>
+    <string name="keep_message">Reverting in %d seconds. A crash or reboot also reverts to stock.</string>
+    <string name="keep">Keep</string>
+    <string name="revert">Revert</string>
+    <string name="apply_failed">Could not apply the settings</string>
+    <string name="profile_cpu">CPU profile</string>
+    <string name="profile_gpu">GPU profile</string>
+    <string name="profile_gpu_uv">Power saving</string>
+    <string name="chart">Chart</string>
+    <string name="line_current">Current (solid)</string>
+    <string name="line_stock">Stock (dashed)</string>
+    <string name="line_saving">Power saving (dotted)</string>
+    <string name="backup">Backup</string>
+    <string name="export_state">Export settings</string>
+    <string name="export_summary">Save as a JSON file</string>
+    <string name="import_state">Import settings</string>
+    <string name="import_summary">Restore from a JSON file</string>
+    <string name="export_done">Exported</string>
+    <string name="export_failed">Export failed</string>
+    <string name="import_failed">Could not import: wrong format or not for this chip</string>
+</resources>

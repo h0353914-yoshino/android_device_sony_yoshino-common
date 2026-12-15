@@ -301,5 +301,9 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     CustomizationSelector
 
+# 效能調校：CPU／GPU 電壓與頻率（設定 > 系統）
+PRODUCT_PACKAGES += \
+    DeviceTuning
+
 # Inherit proprietary blobs
 $(call inherit-product, vendor/sony/yoshino-common/yoshino-common-vendor.mk)

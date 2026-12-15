@@ -1,0 +1,4 @@
+# DeviceTuning（system uid）
+allow system_app sysfs_device_tuning:file rw_file_perms;
+set_prop(system_app, device_tuning_prop)
+get_prop(vendor_init, device_tuning_prop)

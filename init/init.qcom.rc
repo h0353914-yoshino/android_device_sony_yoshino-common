@@ -778,3 +778,26 @@ on property:vendor.post_boot.parsed=1
     # IRQ 202: kgsl_3d0
     write /proc/irq/502/smp_affinity_list 7
     write /proc/irq/202/smp_affinity_list 6
+
+# 效能調校 app（DeviceTuning）直接讀寫的節點
+on boot
+    chown system system /sys/devices/soc/179c4000.cprh-ctrl/cpu_curve
+    chmod 0660 /sys/devices/soc/179c4000.cprh-ctrl/cpu_curve
+    chown system system /sys/devices/soc/179c8000.cprh-ctrl/cpu_curve
+    chmod 0660 /sys/devices/soc/179c8000.cprh-ctrl/cpu_curve
+    chown system system /sys/devices/soc/5061000.cpr4-ctrl/gpu_curve
+    chmod 0660 /sys/devices/soc/5061000.cpr4-ctrl/gpu_curve
+    chown system system /sys/devices/soc/179c0000.qcom,cpu-clock-8998/cpu_freq_cap
+    chmod 0660 /sys/devices/soc/179c0000.qcom,cpu-clock-8998/cpu_freq_cap
+    chown system system /sys/devices/soc/179c0000.qcom,cpu-clock-8998/cpu_overclock
+    chmod 0660 /sys/devices/soc/179c0000.qcom,cpu-clock-8998/cpu_overclock
+    chown system system /sys/devices/soc/179c4000.cprh-ctrl/cpu_undervolt
+    chmod 0660 /sys/devices/soc/179c4000.cprh-ctrl/cpu_undervolt
+    chown system system /sys/devices/soc/179c8000.cprh-ctrl/cpu_undervolt
+    chmod 0660 /sys/devices/soc/179c8000.cprh-ctrl/cpu_undervolt
+    chown system system /sys/devices/soc/5061000.cpr4-ctrl/gpu_undervolt
+    chmod 0660 /sys/devices/soc/5061000.cpr4-ctrl/gpu_undervolt
+
+# GPU 最高頻率由 app 經屬性設定
+on property:persist.sys.tune.gpu_max=*
+    write /sys/class/kgsl/kgsl-3d0/max_gpuclk ${persist.sys.tune.gpu_max}

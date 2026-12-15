@@ -87,3 +87,11 @@ genfscon sysfs /devices/soc/800f000.qcom,spmi/spmi-0/spmi0-02/800f000.qcom,spmi:
 genfscon sysfs /devices/soc/800f000.qcom,spmi/spmi-0/spmi0-02/800f000.qcom,spmi:qcom,pmi8998@2:qcom,usb-pdphy@1700/extcon u:object_r:sysfs_extcon:s0
 genfscon sysfs /devices/soc/soc:qcom,mdss_wb_panel/extcon u:object_r:sysfs_extcon:s0
 genfscon sysfs /devices/soc/soc:qcom,msm_ext_disp/extcon u:object_r:sysfs_extcon:s0
+genfscon sysfs /devices/soc/5061000.cpr4-ctrl/gpu_undervolt    u:object_r:sysfs_device_tuning:s0
+genfscon sysfs /devices/soc/179c4000.cprh-ctrl/cpu_undervolt    u:object_r:sysfs_device_tuning:s0
+genfscon sysfs /devices/soc/179c8000.cprh-ctrl/cpu_undervolt    u:object_r:sysfs_device_tuning:s0
+genfscon sysfs /devices/soc/179c0000.qcom,cpu-clock-8998/cpu_overclock    u:object_r:sysfs_device_tuning:s0
+genfscon sysfs /devices/soc/179c4000.cprh-ctrl/cpu_curve    u:object_r:sysfs_device_tuning:s0
+genfscon sysfs /devices/soc/179c8000.cprh-ctrl/cpu_curve    u:object_r:sysfs_device_tuning:s0
+genfscon sysfs /devices/soc/5061000.cpr4-ctrl/gpu_curve    u:object_r:sysfs_device_tuning:s0
+genfscon sysfs /devices/soc/179c0000.qcom,cpu-clock-8998/cpu_freq_cap    u:object_r:sysfs_device_tuning:s0

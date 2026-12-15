@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">效能調校</string>
+    <string name="app_summary">CPU 與 GPU 電壓、頻率</string>
+    <string name="profile_stock">原廠</string>
+    <string name="profile_stock_summary">原廠電壓與頻率</string>
+    <string name="profile_uv">省電（不超頻）</string>
+    <string name="profile_uv_summary">只降壓，不超頻</string>
+    <string name="profile_fb48">省電</string>
+    <string name="profile_fb48_summary">降壓加超頻</string>
+    <string name="profile_custom">自訂</string>
+    <string name="profile_custom_summary">拖曳曲線上的點</string>
+    <string name="overclock">CPU 超頻</string>
+    <string name="overclock_summary">不提高電壓，部分晶片可能閃退</string>
+    <string name="cpu_little">CPU 小核</string>
+    <string name="cpu_big">CPU 大核</string>
+    <string name="gpu">GPU</string>
+    <string name="max_freq">最高頻率</string>
+    <string name="no_limit">不限制</string>
+    <string name="curve_hint">上下拖曳各點可調整電壓。</string>
+    <string name="curve_point">%1$d MHz · %2$d mV（原廠 %3$d）</string>
+    <string name="unavailable">目前的核心不支援</string>
+    <string name="apply">套用自訂曲線</string>
+    <string name="keep_title">保留這些設定？</string>
+    <string name="keep_message">%d 秒後還原。當機或重新開機也會回到原廠。</string>
+    <string name="keep">保留</string>
+    <string name="revert">還原</string>
+    <string name="apply_failed">無法套用設定</string>
+    <string name="profile_cpu">CPU 檔位</string>
+    <string name="profile_gpu">GPU 檔位</string>
+    <string name="profile_gpu_uv">省電</string>
+    <string name="chart">圖表</string>
+    <string name="line_current">目前（實線）</string>
+    <string name="line_stock">原廠（虛線）</string>
+    <string name="line_saving">省電（點線）</string>
+    <string name="backup">備份</string>
+    <string name="export_state">匯出設定</string>
+    <string name="export_summary">存成 JSON 檔</string>
+    <string name="import_state">匯入設定</string>
+    <string name="import_summary">從 JSON 檔還原</string>
+    <string name="export_done">已匯出</string>
+    <string name="export_failed">匯出失敗</string>
+    <string name="import_failed">無法匯入：檔案格式不符或不適用於這台晶片</string>
+</resources>

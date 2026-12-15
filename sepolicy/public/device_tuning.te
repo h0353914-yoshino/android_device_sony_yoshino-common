@@ -1,0 +1,5 @@
+# 效能調校節點：系統 app 寫入，vendor_init 設定權限
+type sysfs_device_tuning, fs_type, sysfs_type;
+
+# GPU 最高頻率：app 設定，vendor_init 讀取後寫入節點
+system_public_prop(device_tuning_prop)

@@ -311,5 +311,9 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     DeviceTuning
 
+# OpenEUICC：實體 eSIM（可拆卸 eUICC）管理
+PRODUCT_PACKAGES += \
+    OpenEUICC
+
 # Inherit proprietary blobs
 $(call inherit-product, vendor/sony/yoshino-common/yoshino-common-vendor.mk)

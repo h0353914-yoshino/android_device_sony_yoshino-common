@@ -526,7 +526,7 @@ on charger
     # Qnovo
     mkdir /mnt/qns 0750 oem_2985 oem_2985
     wait /dev/block/bootdevice/by-name/Qnovo
-    mount_all /vendor/etc/qns.fstab
+    mount_all /vendor/etc/qns.fstab --early
     chown oem_2985 oem_2985 /mnt/qns
     chmod 0750 /mnt/qns
     restorecon_recursive /mnt/qns

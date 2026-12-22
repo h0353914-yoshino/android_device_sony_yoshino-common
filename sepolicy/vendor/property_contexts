@@ -11,6 +11,8 @@ sdm.                             u:object_r:vendor_display_prop:s0
 semc.version.                    u:object_r:semc_version_prop:s0
 somc.cust.                       u:object_r:cust_debug_system_prop:s0
 vendor.camera.sensor.            u:object_r:somc_camera_prop:s0
+vendor.felica.variant            u:object_r:vendor_felica_prop:s0
+ro.vendor.felica.                u:object_r:vendor_felica_prop:s0
 vendor.keyprovd.suntory.prov     u:object_r:secd_prop:s0
 vendor.libcameralight.           u:object_r:somc_camera_prop:s0
 vendor.nfc.                      u:object_r:vendor_nfc_prop:s0

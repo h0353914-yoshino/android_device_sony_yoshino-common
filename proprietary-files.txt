@@ -709,6 +709,17 @@ system/etc/customization/modem/amss_fs_empty.mbn:vendor/etc/customization/modem/
 # NFC firmware
 vendor/lib/libpn553_fw.so:vendor/lib64/libpn553_fw.so
 
+# NFC - from style3lm - SKQ1.211103.001
+vendor/bin/hw/android.hardware.nfc@1.2-service-cxd22xx|2a87e9ad6259d95b20b57fbdac8f302c99c4208b|b7e90f79bc1f84231107458379314e9978ff3755
+
+# NFC - from SO-01K - 47.2.B.5.38
+vendor/bin/snfcboot
+vendor/firmware/cxd224x_firmware_ES1.0.bin
+vendor/firmware/cxd224x_firmware_ES1.1.bin
+vendor/etc/libnfc-cxd-224x02010010.conf
+vendor/etc/libnfc-cxd-224x02310011.conf
+vendor/etc/libnfc-cxd22xx.conf
+
 # PD mapper - from mermaid - 53.1.A.3.105
 vendor/bin/pd-mapper|5320be5bc6e5089e20c288039b4a4a8828ea935b
 vendor/lib64/libpdmapper.so|d638861c6554081394dec9f96b60cfa0af8d1421

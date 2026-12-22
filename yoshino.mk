@@ -131,7 +131,9 @@ PRODUCT_PACKAGES += \
 # FeliCa
 PRODUCT_PACKAGES += \
     felica_access.xml \
-    com.felicanetworks.felica.xml
+    com.felicanetworks.felica.xml \
+    init.target.felica.rc \
+    init.felica_cfg.sh
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/nfc/com.felicanetworks.felica.jar:$(TARGET_COPY_OUT_SYSTEM)/framework/com.felicanetworks.felica.jar

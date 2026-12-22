@@ -122,8 +122,18 @@ PRODUCT_COPY_FILES += \
 
 # NFC
 PRODUCT_PACKAGES += \
+    android.hardware.nfc@1.2-service \
     com.android.nfc_extras \
-    Tag
+    libnfc_hal_shim \
+    Tag \
+    yoshino_i2c_probe
+
+# 依機型載入 NFC 控制器驅動模組
+PRODUCT_PACKAGES += \
+    init.target.nfc.rc \
+    init.nfc_insmod.sh \
+    init.insmod.nfc_cxd.cfg \
+    init.insmod.nfc_nxp.cfg
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/nfc/libnfc-nci.conf:$(TARGET_COPY_OUT_PRODUCT)/etc/libnfc-nci.conf

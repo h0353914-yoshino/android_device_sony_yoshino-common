@@ -95,4 +95,7 @@
 /dev/bd7602-i2c                               u:object_r:nfc_device:s0
 /dev/cxd224x-i2c                              u:object_r:nfc_device:s0
 /dev/pn553                                    u:object_r:nfc_device:s0
+/dev/i2c-7                                    u:object_r:yoshino_i2c_device:s0
+/(vendor|system/vendor)/bin/init\.nfc_insmod\.sh        u:object_r:init-nfc-insmod-sh_exec:s0
+/(vendor|system/vendor)/bin/yoshino_i2c_probe        u:object_r:yoshino_i2c_probe_exec:s0
 /(vendor|system/vendor)/bin/hw/android\.hardware\.power-service\.pixel-libperfmgr u:object_r:hal_power_default_exec:s0

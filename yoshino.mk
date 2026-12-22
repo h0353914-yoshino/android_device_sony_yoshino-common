@@ -128,6 +128,14 @@ PRODUCT_PACKAGES += \
     Tag \
     yoshino_i2c_probe
 
+# FeliCa
+PRODUCT_PACKAGES += \
+    felica_access.xml \
+    com.felicanetworks.felica.xml
+
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/nfc/com.felicanetworks.felica.jar:$(TARGET_COPY_OUT_SYSTEM)/framework/com.felicanetworks.felica.jar
+
 # 依機型載入 NFC 控制器驅動模組
 PRODUCT_PACKAGES += \
     init.target.nfc.rc \

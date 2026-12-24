@@ -31,13 +31,21 @@
 #define MEMORY_DEVICE_MODE 2
 #define DIAG_CON_MPSS 0x0002
 #define USER_SPACE_DATA_TYPE 0x20
+#define DIAG_LOCAL_PROC_MASK 0x1   /* device_mask：只切本機（非 remote MDM） */
 #define EFS_MAX (1 << 20)
 
+/* 要和 4.19 diag 驅動的 struct 完全一致（diagchar.h）。少了後面的欄位，
+ * 驅動會把堆疊殘值當 device_mask，切換模式時好時壞。4.4 驅動只讀前四欄。 */
 struct diag_logging_mode_param_t {
     uint32_t req_mode;
     uint32_t peripheral_mask;
     uint32_t pd_mask;
     uint8_t mode_param;
+    uint8_t diag_id;
+    uint8_t pd_val;
+    uint8_t reserved;
+    int peripheral;
+    int device_mask;
 } __attribute__((packed));
 
 static int g_fd = -1;
@@ -159,6 +167,7 @@ static int diag_set_mode(uint32_t mode) {
     memset(&p, 0, sizeof(p));
     p.req_mode = mode;
     p.peripheral_mask = DIAG_CON_MPSS;
+    p.device_mask = DIAG_LOCAL_PROC_MASK;
     return ioctl(g_fd, DIAG_IOCTL_SWITCH_LOGGING, &p);
 }
 

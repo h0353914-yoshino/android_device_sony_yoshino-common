@@ -23,7 +23,7 @@ final class OperatorMcc {
     private static final int MCC_LENGTH = 3;
     private static final String MODEM_SUFFIX = "_tar.mbn";
 
-    // 日本型號：docomo SO-01K、au SOV36、SoftBank 701SO；國際版為 G83xx
+    // 日本型號：docomo SO-01K、SO-04J、au SOV36、SoftBank 701SO；國際版為 G8xxx
     private static final Pattern JAPAN_MODEL = Pattern.compile("SO-\\d{2}[A-Z]|SOV\\d{2}|\\d{3}SO");
 
     private OperatorMcc() {
@@ -34,25 +34,35 @@ final class OperatorMcc {
         return JAPAN_MODEL.matcher(Build.MODEL).matches();
     }
 
+    /** 本裝置的 mbn 檔名：amss_fsg_<裝置代號><變體>_tar.mbn。 */
+    static String modemFile(String variant) {
+        return "amss_fsg_" + Build.DEVICE + variant + MODEM_SUFFIX;
+    }
+
     /**
      * 型號的預設 modem（初始 modem、選單的預設項目，以及自動流程找不到對應設定時使用）：
-     * 日本型號為各自的原廠 fsg（與原廠 ROM 內 amss_fsg 映像逐位元相同，EFS 模式也從它取 policy），
-     * G8342 為雙卡預設、G8341 為單卡預設、G8343 為加拿大版；其他型號回傳 null。
+     * 日本型號與 G8188 為各自的原廠 fsg（與原廠 ROM 內 amss_fsg 映像逐位元相同，EFS 模式也從它取 policy），
+     * G8142、G8342 為雙卡預設、G8343 為加拿大版；其他型號用本裝置的單卡預設。
      */
     static String defaultModemFile() {
         switch (Build.MODEL) {
+            case "G8142":
             case "G8342":
-                return "amss_fsg_poplar_dsds_tar.mbn";
+                return modemFile("_dsds");
             case "G8343":
-                return "amss_fsg_poplar_canada_tar.mbn";
+                return modemFile("_canada");
+            case "G8188":
+                return modemFile("_g8188_r4c");
+            case "SO-04J":
+                return modemFile("_so04j_docomo_r18b");
             case "701SO":
-                return "amss_fsg_poplar_701so_softbank_r12c_tar.mbn";
+                return modemFile("_701so_softbank_r12c");
             case "SO-01K":
-                return "amss_fsg_poplar_so01k_docomo_r12c_tar.mbn";
+                return modemFile("_so01k_docomo_r12c");
             case "SOV36":
-                return "amss_fsg_poplar_sov36_kddi_r15c_tar.mbn";
+                return modemFile("_sov36_kddi_r15c");
             default:
-                return "amss_fsg_poplar_tar.mbn";
+                return modemFile("");
         }
     }
 

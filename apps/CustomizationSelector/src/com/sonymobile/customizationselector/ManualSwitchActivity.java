@@ -41,8 +41,8 @@ public class ManualSwitchActivity extends Activity {
     private static final String TAG = "ManualSwitch";
     private static final int TA_CONFIG_ID = 2212;
     private static final String MODEM_SUFFIX = "_tar.mbn";
-    private static final String DUAL_DEFAULT = "amss_fsg_poplar_dsds_tar.mbn";
-    private static final String SINGLE_DEFAULT = "amss_fsg_poplar_tar.mbn";
+    private static final String DUAL_DEFAULT = OperatorMcc.modemFile("_dsds");
+    private static final String SINGLE_DEFAULT = OperatorMcc.modemFile("");
     // 偵測選項（右上角選單）與寫入模式、忽略檢查的設定，存在 EfsSwitcher.prefs
     private static final String KEY_DETECT_OPTIONS = "manual_detect_options";
     private static final String KEY_FORCE_MODE = "manual_force_mode";
@@ -81,11 +81,11 @@ public class ManualSwitchActivity extends Activity {
     }
 
     private static final Carrier[] CARRIERS = {
-            new Carrier("amss_fsg_poplar_dsds_cht_tw_ims_tar.mbn", "93", R.string.carrier_cht),
-            new Carrier("amss_fsg_poplar_dsds_fareastone_tw_ims_tar.mbn", "92", R.string.carrier_fet),
-            new Carrier("amss_fsg_poplar_dsds_twm_tw_ims_tar.mbn", "94", R.string.carrier_twm),
-            new Carrier("amss_fsg_poplar_dsds_tstar_tw_ims_tar.mbn", "426", R.string.carrier_tstar),
-            new Carrier("amss_fsg_poplar_dsds_asiapacific_tw_ims_tar.mbn", "567", R.string.carrier_apt),
+            new Carrier(OperatorMcc.modemFile("_dsds_cht_tw_ims"), "93", R.string.carrier_cht),
+            new Carrier(OperatorMcc.modemFile("_dsds_fareastone_tw_ims"), "92", R.string.carrier_fet),
+            new Carrier(OperatorMcc.modemFile("_dsds_twm_tw_ims"), "94", R.string.carrier_twm),
+            new Carrier(OperatorMcc.modemFile("_dsds_tstar_tw_ims"), "426", R.string.carrier_tstar),
+            new Carrier(OperatorMcc.modemFile("_dsds_asiapacific_tw_ims"), "567", R.string.carrier_apt),
     };
 
     private final List<Carrier> mAll = new ArrayList<>();

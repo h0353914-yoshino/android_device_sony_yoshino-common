@@ -3,7 +3,6 @@ package com.sonymobile.customizationselector;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.os.PowerManager;
-import android.os.SystemProperties;
 import android.view.WindowManager;
 
 import java.io.IOException;
@@ -32,29 +31,7 @@ public class ImsSwitcher {
                     dialog.show();
                 }
             } else {
-                String[] defaultModems = CommonUtil.getDefaultModems();
-                String build = SystemProperties.get("ro.build.flavor", "none");
-                if (build.contains("maple_dsds")) {
-                    applyModem(defaultModems[4]);
-                    return;
-                }
-                if (build.contains("maple")) {
-                    applyModem(defaultModems[3]);
-                    return;
-                }
-                if (build.contains("poplar_dsds")) {
-                    applyModem(defaultModems[2]);
-                    return;
-                }
-                if (build.contains("poplar") || build.contains("poplar_canada")) {
-                    applyModem(defaultModems[1]);
-                    return;
-                }
-                if (build.contains("lilac")) {
-                    applyModem(defaultModems[0]);
-                    return;
-                }
-                CSLog.e(TAG, "Unable to find default modem for build: " + build);
+                applyModem(OperatorMcc.defaultModemFile());
             }
         } catch (IOException e) {
             CSLog.e(TAG, "ERROR: ", e);

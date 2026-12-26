@@ -5,6 +5,7 @@
 
 #include <format>
 
+#include <android-base/properties.h>
 #include <android/binder_status.h>
 
 #include "aidl/Fingerprint.h"
@@ -37,8 +38,13 @@ ndk::ScopedAStatus Fingerprint::getSensorProps(std::vector<SensorProps> *out) {
 
     SensorProps props;
     props.commonProps                = commonProps;
-    props.sensorType                 = FingerprintSensorType::REAR;
-    props.sensorLocations            = {SensorLocation()};
+    props.sensorType                 = FingerprintSensorType::POWER_BUTTON;
+    SensorLocation location;
+    location.sensorLocationX = 950;
+    // 兩機型只有 Y 座標不同，由各裝置樹提供
+    location.sensorLocationY = ::android::base::GetIntProperty("ro.vendor.fingerprint.sensor_y", 774);
+    location.sensorRadius    = 107;
+    props.sensorLocations            = {location};
     props.supportsNavigationGestures = false;
     props.supportsDetectInteraction  = true;
     props.halHandlesDisplayTouches   = false;

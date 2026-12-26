@@ -73,6 +73,9 @@ int64_t RandomChallenge() {
     }
 }
 
+/** 開始驗證後多久內轉成鎖定畫面，視為這次是喚醒。 */
+constexpr std::chrono::milliseconds kWakeWindow{500};
+
 }  // namespace
 
 Session::Session(int32_t userId, std::shared_ptr<ISessionCallback> cb,
@@ -317,14 +320,17 @@ ndk::ScopedAStatus Session::enumerateEnrollments() {
 
 ndk::ScopedAStatus Session::removeEnrollments(const std::vector<int32_t> &enrollmentIds) {
     return Post([this, ids = enrollmentIds] {
+        // 框架的移除工作不接收 onError，回報錯誤會讓它永遠不結束，
+        // 所以一律用 onEnrollmentsRemoved 回報實際移除成功的部分（可以是空的）
+        std::vector<int32_t> removed;
         for (const int32_t id : ids) {
-            if (mSensor->Remove(mUserId, static_cast<uint32_t>(id))) {
-                mCb->onError(Error::UNABLE_TO_REMOVE, 0);
-                return;
-            }
+            if (mSensor->Remove(mUserId, static_cast<uint32_t>(id)))
+                LOGE("Failed to remove fingerprint {} of user {}", id, mUserId);
+            else
+                removed.push_back(id);
         }
 
-        mCb->onEnrollmentsRemoved(ids);
+        mCb->onEnrollmentsRemoved(removed);
     });
 }
 
@@ -448,8 +454,18 @@ ndk::ScopedAStatus Session::onUiReady() {
 // Later versions of the interface: the context is of no use for this sensor.
 
 ndk::ScopedAStatus Session::authenticateWithContext(
-    int64_t operationId, const common::OperationContext &,
+    int64_t operationId, const common::OperationContext &context,
     std::shared_ptr<common::ICancellationSignal> *out) {
+    // 按電源鍵喚醒時手指可能已放在感應器上。系統有時直接以鎖定畫面開始，
+    // 有時先以無畫面開始、隨即通知改為鎖定畫面（見 onContextChanged）
+    const bool skipLift = context.displayState == common::DisplayState::LOCKSCREEN;
+    mStartedWithoutUi = context.displayState == common::DisplayState::NO_UI;
+    mAuthStart = std::chrono::steady_clock::now();
+    if (mSensor)
+        mSensor->SetSkipLiftWait(skipLift);
+    LOGI("authenticate: displayState {}, skip lift wait {}",
+         static_cast<int>(context.displayState), skipLift);
+
     return authenticate(operationId, out);
 }
 
@@ -472,7 +488,15 @@ ndk::ScopedAStatus Session::onPointerUpWithContext(const PointerContext &) {
     return ndk::ScopedAStatus::ok();
 }
 
-ndk::ScopedAStatus Session::onContextChanged(const common::OperationContext &) {
+ndk::ScopedAStatus Session::onContextChanged(const common::OperationContext &context) {
+    LOGI("context changed: displayState {}", static_cast<int>(context.displayState));
+    if (mStartedWithoutUi && context.displayState == common::DisplayState::LOCKSCREEN) {
+        mStartedWithoutUi = false;
+        if (std::chrono::steady_clock::now() - mAuthStart < kWakeWindow && mSensor) {
+            LOGI("woke up, skip lift wait");
+            mSensor->SetSkipLiftWait(true);
+        }
+    }
     return ndk::ScopedAStatus::ok();
 }
 

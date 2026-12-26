@@ -35,6 +35,7 @@ typedef int32_t err_t;
 
 err_t fpc_event_create(fpc_event_t *, int event_fd);
 err_t fpc_event_destroy(fpc_event_t *);
+err_t fpc_event_set_fd(fpc_event_t *, int event_fd);
 err_t fpc_set_power(const fpc_event_t *, int poweron);
 err_t fpc_get_power(const fpc_event_t *);
 err_t fpc_poll_event(const fpc_event_t *);

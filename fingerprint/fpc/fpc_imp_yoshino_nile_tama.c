@@ -376,12 +376,13 @@ err_t fpc_wait_finger_down(struct fpc_imp_data *data) {
 }
 
 // Attempt to capture image
-err_t fpc_capture_image(struct fpc_imp_data *data) {
+err_t fpc_capture_image(struct fpc_imp_data *data, bool wait_lift) {
     ALOGV(__func__);
 
     fpc_data_t *ldata = (fpc_data_t *)data;
 
-    int ret = fpc_wait_finger_lost(data);
+    // 按電源鍵喚醒時手指已放在感應器上：不等抬起，直接取像
+    int ret = wait_lift ? fpc_wait_finger_lost(data) : 1;
     ALOGV("fpc_wait_finger_lost = 0x%08X", ret);
     if (ret < 0)
         return ret;

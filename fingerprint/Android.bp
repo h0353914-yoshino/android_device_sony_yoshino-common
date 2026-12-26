@@ -1,0 +1,60 @@
+// AIDL 指紋服務（yoshino FPC）。外層取自 sonyxperiadev/vendor-sony-oss-fingerprint
+// android16-qpr2（0c8fd35），FPC 部分取自 r-mr1（ea06c50），Apache 2.0
+// 需要核心標頭的 C 程式獨立編譯，避免和 C++ 端的系統標頭衝突
+cc_library_static {
+    name: "libfpc_yoshino.sony",
+    vendor: true,
+    local_include_dirs: ["fpc"],
+    header_libs: [
+        "generated_kernel_headers",
+        "libhardware_headers",
+    ],
+    srcs: ["fpc/*.c"],
+    cflags: [
+        "-DUSE_FPC_YOSHINO",
+        "-DPLATFORM_SDK_VERSION=37",
+        // 新版核心標頭已移除這個型別
+        "-Dion_user_handle_t=int",
+        "-Wno-error",
+    ],
+    shared_libs: [
+        "libcutils",
+        "libdl",
+        "libion",
+        "liblog",
+    ],
+}
+
+cc_binary {
+    name: "fingerprint-service.sony",
+    vendor: true,
+    relative_install_path: "hw",
+    cpp_std: "c++20",
+    local_include_dirs: [".", "fpc"],
+    srcs: [
+        "aidl/*.cpp",
+        "sensor/*.cpp",
+        "service/main.cpp",
+        "fpc/*.cpp",
+    ],
+    cflags: [
+        "-DUSE_FPC_YOSHINO",
+        "-DPLATFORM_SDK_VERSION=37",
+        "-Wno-error",
+    ],
+    cppflags: ["-fexceptions"],
+    static_libs: ["libfpc_yoshino.sony"],
+    shared_libs: [
+        "android.hardware.biometrics.common-V4-ndk",
+        "android.hardware.biometrics.fingerprint-V4-ndk",
+        "libbase",
+        "libbinder_ndk",
+        "libcutils",
+        "libdl",
+        "libhardware",
+        "libion",
+        "liblog",
+    ],
+    init_rc: ["service/fingerprint-sony.rc"],
+    vintf_fragments: ["service/fingerprint-sony.xml"],
+}

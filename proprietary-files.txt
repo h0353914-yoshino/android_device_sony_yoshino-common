@@ -466,10 +466,6 @@ system/lib64/libfm-hci.so:system_ext/lib64/libfm-hci.so|a281726ca32cd52609c9b3e6
 vendor/lib64/hw/vendor.qti.hardware.fm@1.0-impl.so|942c4a88be55eb62fab614a08b64676972de2d89
 vendor/lib64/vendor.qti.hardware.fm@1.0.so;MODULE_SUFFIX=_vendor|9eb88f44f2231ca4f39bee678e3f71de8ef6ebb4
 
-# Fingerprint
-vendor/etc/init/fpc_fingerprint@2.1_HIDL-service.rc
-vendor/lib64/com.fingerprints.extension@1.0.so
-
 # Fingerprint (firmware)
 vendor/firmware/tzfingerprint.b00
 vendor/firmware/tzfingerprint.b02

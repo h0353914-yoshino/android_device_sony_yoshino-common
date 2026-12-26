@@ -6,6 +6,7 @@
 #pragma once
 
 #include <atomic>
+#include <chrono>
 #include <memory>
 #include <mutex>
 #include <unordered_set>
@@ -144,6 +145,10 @@ class Session : public BnSession, public sensor::SensorListener {
 
     /** Set when a failed attempt locked the user out during authenticate(); worker thread only. */
     bool mLockedOut = false;
+
+    /** 最近一次驗證是否在無畫面時開始，以及開始時間（binder 執行緒使用）。 */
+    bool mStartedWithoutUi = false;
+    std::chrono::steady_clock::time_point mAuthStart{};
 
     std::unordered_set<int64_t> mChallenges;
 

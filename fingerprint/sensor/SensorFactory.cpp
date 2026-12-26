@@ -10,10 +10,10 @@
 #define LOG_TAG FP_LOG_TAG("Sensor")
 #include "util/Log.h"
 
-namespace egistec {
-/** The Egistec sensor, see egistec/Probe.cpp. */
+namespace fpc {
+/** FPC sensor, see fpc/FpcSensor.cpp. */
 std::shared_ptr<sensor::Sensor> Probe();
-}  // namespace egistec
+}  // namespace fpc
 
 namespace sensor {
 
@@ -27,7 +27,7 @@ struct Backend {
 
 /** One entry per supported vendor, tried in order. */
 const Backend kBackends[] = {
-    {"Egistec", egistec::Probe},
+    {"FPC", fpc::Probe},
 };
 
 }  // namespace

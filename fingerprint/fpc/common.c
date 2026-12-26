@@ -17,6 +17,20 @@
 
 #define EVENT_COUNT 2
 
+err_t fpc_event_set_fd(fpc_event_t *event, int event_fd) {
+    struct epoll_event ev = {
+        .events = EPOLLIN,
+        .data.fd = event_fd,
+    };
+
+    epoll_ctl(event->epoll_fd, EPOLL_CTL_DEL, event->event_fd, NULL);
+    if (epoll_ctl(event->epoll_fd, EPOLL_CTL_ADD, event_fd, &ev))
+        return -1;
+
+    event->event_fd = event_fd;
+    return 0;
+}
+
 err_t fpc_event_create(fpc_event_t *event, int event_fd) {
     int fd = 0, rc;
 

@@ -219,7 +219,6 @@
          where: IDs are unique per device, Modality as defined in BiometricAuthenticator.java,
          and Strength as defined in Authenticators.java -->
     <string-array name="config_biometric_sensors" translatable="false" >
-          <item>0:2:15</item> <!-- ID0:Fingerprint:Strong -->
      </string-array>
 
      <!-- Number of physical SIM slots on the device. This includes both eSIM and pSIM slots, and

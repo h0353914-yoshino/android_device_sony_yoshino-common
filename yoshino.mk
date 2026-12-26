@@ -155,6 +155,10 @@ DEVICE_PACKAGE_OVERLAYS += \
 
 PRODUCT_ENFORCE_RRO_TARGETS := *
 
+# Fingerprint
+PRODUCT_PACKAGES += \
+    fingerprint-service.sony
+
 # OMX
 PRODUCT_PACKAGES += \
     libc2dcolorconvert \

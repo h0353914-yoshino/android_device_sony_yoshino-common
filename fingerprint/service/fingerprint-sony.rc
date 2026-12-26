@@ -1,4 +1,5 @@
-service vendor.fingerprint-sony /vendor/bin/hw/fingerprint-service.sony
+# 沿用 fps_hal 這個名稱，讓原廠 rc 的同名服務被忽略
+service fps_hal /vendor/bin/hw/fingerprint-service.sony
     class late_start
     user system
     group system input

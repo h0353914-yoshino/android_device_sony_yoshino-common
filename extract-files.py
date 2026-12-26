@@ -51,8 +51,7 @@ blob_fixups: blob_fixups_user_type = {
         .add_needed('libgui_shim.so')
         .add_needed('libui_shim.so')
         .replace_needed('libqdMetaData.so', 'libqdMetaData.system.so'),
-    ('vendor/bin/hw/fpc_fingerprint@2.1_HIDL-service', 'vendor/bin/thermal-engine',
-     'vendor/lib64/lib_fpc_tac_shared.so'): blob_fixup()
+    'vendor/bin/thermal-engine': blob_fixup()
         .replace_needed('libprotobuf-c.so', 'libprotobuf-c-idd.so'),
     'vendor/bin/hw/android.hardware.drm@1.1-service.widevine': blob_fixup()
         .replace_needed('libhidltransport.so', 'libhidlbase.so')
@@ -109,7 +108,7 @@ blob_fixups: blob_fixups_user_type = {
      'vendor/lib/vendor.somc.hardware.camera.cacao@1.0.so', 'vendor/lib/vendor.somc.hardware.camera.cacao@2.0.so',
      'vendor/lib/vendor.somc.hardware.camera.cacao@3.0.so', 'vendor/lib/vendor.somc.hardware.camera.cacao@3.1.so',
      'vendor/lib/vendor.somc.hardware.camera.device@1.0.so', 'vendor/lib/vendor.somc.hardware.camera.provider@1.0.so',
-     'vendor/lib/vendor.somc.hardware.security.secd@1.0.so', 'vendor/lib64/com.fingerprints.extension@1.0.so',
+     'vendor/lib/vendor.somc.hardware.security.secd@1.0.so',
      'vendor/lib64/vendor.semc.system.idd@1.0.so',
      'vendor/lib64/vendor.somc.hardware.miscta@1.0.so', 'vendor/lib64/vendor.somc.hardware.security.secd@1.0.so'): blob_fixup()
         .add_needed('libhidlbase_shim.so'),

@@ -25,6 +25,8 @@
 /dev/socket/secd_credmgr_sock                               u:object_r:secd_credmgr_socket:s0
 /dev/socket/secd_devsec_sock                                u:object_r:secd_devsec_socket:s0
 /dev/socket/tad                                             u:object_r:tad_socket:s0
+/dev/fingerprint                                            u:object_r:fingerprint_device:s0
+/(vendor|system/vendor)/bin/hw/fingerprint-service\.sony                                    u:object_r:hal_fingerprint_default_exec:s0
 /dev/socket/fpc_oem                                         u:object_r:hal_fingerprint_socket_file:s0
 
 # Data files

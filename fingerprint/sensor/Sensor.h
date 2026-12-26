@@ -81,6 +81,14 @@ class Sensor {
     virtual std::string GetHardwareVersion() const = 0;
 
     /**
+     * true：驗證的第一次取像不等手指抬起。可在 Authenticate() 執行中由其他執行緒設定，
+     * 還在等抬起時立即生效。
+     */
+    virtual void SetSkipLiftWait(bool skip) {
+        (void)skip;
+    }
+
+    /**
      * Enrolls a new fingerprint for 'userId'. 'hat' is the auth token the framework got for the
      * enrollment (its challenge comes from GenerateChallenge()). Progress and the id of the new
      * fingerprint are reported through 'listener'. Runs until the enrollment is complete, fails or

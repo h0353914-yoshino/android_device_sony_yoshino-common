@@ -37,3 +37,6 @@ allow hal_fingerprint_default input_device:chr_file r_file_perms;
 # Allow hal_fingerprint_default to create and manage files in fpc_vendor_data_file
 allow hal_fingerprint_default fpc_vendor_data_file:dir create_dir_perms;
 allow hal_fingerprint_default fpc_vendor_data_file:file create_file_perms;
+
+# 開源指紋服務使用的感應器裝置節點
+allow hal_fingerprint_default fingerprint_device:chr_file rw_file_perms;

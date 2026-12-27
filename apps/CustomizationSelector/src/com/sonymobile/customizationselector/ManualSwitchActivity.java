@@ -428,6 +428,9 @@ public class ManualSwitchActivity extends Activity {
             return;
         }
         String message = getString(R.string.manual_confirm, carrier.label(this));
+        if (!compatible) {
+            message += "\n" + getString(R.string.manual_confirm_reboot);
+        }
         // 手動指定相容、但檔案卡數與本機不同時，提醒可能無服務
         if (compatible && !EfsSwitcher.isCompatible(this, mbn)) {
             message += "\n" + getString(R.string.manual_force_warning);
@@ -511,6 +514,36 @@ public class ManualSwitchActivity extends Activity {
         }
         // 避免自動流程在下次開機又依 SIM 切回去
         new Configurator(this, null).saveConfigurationKey();
+        applyWithoutReboot(carrier.modemFile, modemSet);
+    }
+
+    /** 不重開機套用寫進 TA 的 modem；無法套用或失敗時照舊重開機。只改設定 ID 時不需重啟 modem。 */
+    private void applyWithoutReboot(String modemFile, boolean modemSet) {
+        if (!modemSet) {
+            ModemHotApplier.refreshStatus(this);
+            recreate();
+            return;
+        }
+        if (!ModemHotApplier.canHotApply(this) || ModemHotApplier.isApplying()) {
+            reboot();
+            return;
+        }
+        AlertDialog dialog = new AlertDialog.Builder(this, R.style.AppDialog)
+                .setMessage(R.string.manual_hot_working)
+                .setCancelable(false)
+                .show();
+        ModemHotApplier.applyAsync(this, ModemSwitcher.MODEM_FS_PATH + modemFile, success -> {
+            if (!success) {
+                reboot();
+                return;
+            }
+            dialog.dismiss();
+            Toast.makeText(this, R.string.manual_hot_done, Toast.LENGTH_LONG).show();
+            recreate();
+        });
+    }
+
+    private void reboot() {
         getSystemService(PowerManager.class).reboot(getString(R.string.reboot_reason_modem_debug));
     }
 }

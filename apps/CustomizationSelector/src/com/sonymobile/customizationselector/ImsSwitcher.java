@@ -41,19 +41,22 @@ public class ImsSwitcher {
     private void applyModem(String modem) {
         CSLog.d(TAG, "Turning to default to: " + modem);
 
-        if (new ModemSwitcher().setModemConfiguration(ModemSwitcher.MODEM_FS_PATH + modem)) {
-            AlertDialog.Builder builder = new AlertDialog.Builder(context, R.style.AppDialog);
-            builder.setCancelable(false);
-            builder.setMessage("Your device has now switched to default modem " + modem + "\nReboot required.");
-            builder.setPositiveButton("Reboot", (dialogInterface, i) -> {
-                dialogInterface.dismiss();
-                context.getSystemService(PowerManager.class).reboot(context.getString(R.string.reboot_reason_modem_debug));
-            });
-            AlertDialog dialog = builder.create();
-            dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_KEYGUARD_DIALOG);
-            if (!dialog.isShowing()) {
-                dialog.show();
-            }
+        String path = ModemSwitcher.MODEM_FS_PATH + modem;
+        if (!new ModemSwitcher().setModemConfiguration(path)) {
+            return;
         }
+        if (!ModemHotApplier.canHotApply(context)) {
+            reboot();
+            return;
+        }
+        ModemHotApplier.applyAsync(context, path, success -> {
+            if (!success) {
+                reboot();
+            }
+        });
+    }
+
+    private void reboot() {
+        context.getSystemService(PowerManager.class).reboot(context.getString(R.string.reboot_reason_modem_debug));
     }
 }

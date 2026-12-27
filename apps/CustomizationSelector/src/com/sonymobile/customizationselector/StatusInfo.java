@@ -6,7 +6,6 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
-import android.os.SystemProperties;
 
 import androidx.core.app.NotificationCompat;
 
@@ -76,7 +75,7 @@ final class StatusInfo {
         return context.getString(R.string.status_line_status, status[0]) + "\n"
                 + context.getString(R.string.status_line_config, displayName(status[1])) + "\n"
                 + context.getString(R.string.status_line_cust,
-                        SystemProperties.get(Configurator.PROP_TA_AC_VERSION, "N/A"));
+                        Configurator.getActiveConfigId());
     }
 
     /** 顯示用的設定名稱：去掉 amss_fsg_ 與 _tar.mbn。 */

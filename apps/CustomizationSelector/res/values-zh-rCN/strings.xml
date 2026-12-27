@@ -17,8 +17,11 @@
     <string name="debug_verify_title">确认 modem 选择</string>
     <string name="search_modem">搜索 modem</string>
     <string name="manual_current">当前 modem：%1$s\n配置 ID：%2$s</string>
-    <string name="manual_button">应用并重新启动</string>
-    <string name="manual_confirm">要应用 %1$s 并重新启动设备吗？</string>
+    <string name="manual_button">应用</string>
+    <string name="manual_confirm">要应用 %1$s 吗？</string>
+    <string name="manual_confirm_reboot">完成后会重启设备。</string>
+    <string name="manual_hot_working">正在应用，无需重启…</string>
+    <string name="manual_hot_done">modem 已应用</string>
     <string name="manual_missing">找不到 modem 文件：%1$s</string>
     <string name="manual_failed">写入配置失败</string>
     <string name="manual_nochange">当前已是此配置</string>

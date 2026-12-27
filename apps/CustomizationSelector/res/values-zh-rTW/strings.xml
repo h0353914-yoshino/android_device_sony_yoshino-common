@@ -2,8 +2,11 @@
 <resources>
     <string name="customization_restart_desc_txt">現在將重新啟動您的裝置，以針對您的電信業者最佳化。</string>
     <string name="manual_current">目前 modem：%1$s\n設定 ID：%2$s</string>
-    <string name="manual_button">套用並重新啟動</string>
-    <string name="manual_confirm">要套用 %1$s 並重新啟動裝置嗎？</string>
+    <string name="manual_button">套用</string>
+    <string name="manual_confirm">要套用 %1$s 嗎？</string>
+    <string name="manual_confirm_reboot">完成後會重新啟動裝置。</string>
+    <string name="manual_hot_working">套用中，不需重新啟動…</string>
+    <string name="manual_hot_done">modem 已套用</string>
     <string name="manual_missing">找不到 modem 檔案：%1$s</string>
     <string name="manual_failed">寫入設定失敗</string>
     <string name="manual_nochange">目前已是此設定</string>

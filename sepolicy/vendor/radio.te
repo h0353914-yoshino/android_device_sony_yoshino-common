@@ -8,3 +8,7 @@ allow radio hal_miscta_hwservice:hwservice_manager find;
 
 # Allow radio (CustomizationSelector) to access the modem diag device to write EFS files
 allow radio diag_device:chr_file { open read write ioctl getattr };
+
+# Zero-reboot modem hot-apply request/status and read-only sim_detect tray observer
+set_prop(radio, somc_modem_hot_apply_req_prop)
+get_prop(radio, vendor_somc_modem_hot_apply_state_prop)

@@ -2,6 +2,7 @@
 <permissions>
     <privapp-permissions package="com.sonymobile.customizationselector">
         <permission name="android.permission.MASTER_CLEAR"/>
+        <permission name="android.permission.MODIFY_PHONE_STATE"/>
         <permission name="android.permission.READ_PRIVILEGED_PHONE_STATE"/>
         <permission name="android.permission.REBOOT"/>
     </privapp-permissions>

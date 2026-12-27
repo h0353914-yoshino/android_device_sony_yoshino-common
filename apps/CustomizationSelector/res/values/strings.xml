@@ -12,8 +12,11 @@
     <string name="reboot_reason_modem_debug">Debugmenu - CustomizationSelector will reboot device to apply new modem</string>
     <string name="search_modem">Search modem</string>
     <string name="manual_current">Current modem: %1$s\nConfig id: %2$s</string>
-    <string name="manual_button">Apply and reboot</string>
-    <string name="manual_confirm">Apply %1$s and reboot the device?</string>
+    <string name="manual_button">Apply</string>
+    <string name="manual_confirm">Apply %1$s?</string>
+    <string name="manual_confirm_reboot">The device will reboot to finish.</string>
+    <string name="manual_hot_working">Applying without reboot…</string>
+    <string name="manual_hot_done">Modem applied</string>
     <string name="manual_missing">Modem file not found: %1$s</string>
     <string name="manual_failed">Failed to write the configuration</string>
     <string name="manual_nochange">This configuration is already active</string>

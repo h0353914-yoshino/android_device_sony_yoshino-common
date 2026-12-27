@@ -20,3 +20,5 @@ vendor.nfc.                      u:object_r:vendor_nfc_prop:s0
 audio.safemedia.force                   u:object_r:audio_prop:s0 exact
 media.aac_51_output_enabled             u:object_r:media_config_prop:s0 exact bool
 media.stagefright.audio.deep            u:object_r:media_config_prop:s0 exact bool
+sys.somc.modem.hot_apply_req         u:object_r:somc_modem_hot_apply_req_prop:s0 exact string
+vendor.somc.modem.hot_apply_state    u:object_r:vendor_somc_modem_hot_apply_state_prop:s0 exact string

@@ -77,7 +77,7 @@ public class CustomizationSelectorActivity extends Activity implements OnClickLi
         String modem = mConfigurator.getModem();
         if (!TextUtils.isEmpty(modem) && !EfsSwitcher.isCompatible(this, new File(modem))) {
             // 不相容：不寫 fsg，改套用其 EFS 檔案
-            EfsSwitcher.applyAndReboot(this, new File(modem), OperatorMcc.autoMcc(this), getString(R.string.reboot_reason), this::finish, null);
+            EfsSwitcher.applyAndReboot(this, new File(modem), OperatorMcc.autoMcc(this), getString(R.string.reboot_reason), this::finish, null, this::finish);
             return;
         }
         EfsSwitcher.clearApplied(this);

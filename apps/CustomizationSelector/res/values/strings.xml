@@ -14,7 +14,7 @@
     <string name="manual_current">Current modem: %1$s\nConfig id: %2$s</string>
     <string name="manual_button">Apply</string>
     <string name="manual_confirm">Apply %1$s?</string>
-    <string name="manual_confirm_reboot">The device will reboot to finish.</string>
+    <string name="manual_confirm_reboot">The modem will restart to finish (the device reboots if that fails).</string>
     <string name="manual_hot_working">Applying without reboot…</string>
     <string name="manual_hot_done">Modem applied</string>
     <string name="manual_missing">Modem file not found: %1$s</string>
@@ -23,7 +23,8 @@
     <string name="manual_app_name">Carrier switch</string>
     <string name="manual_efs_title">Applying EFS files</string>
     <string name="manual_efs_working">Preparing…</string>
-    <string name="manual_efs_wait">EFS written. Rebooting in %1$d s…</string>
+    <string name="manual_efs_wait">EFS written. Restarting the modem in %1$d s…</string>
+    <string name="manual_efs_restarting">Restarting the modem…</string>
     <string name="manual_efs_failed">Failed to write EFS files (restored)</string>
     <string name="manual_efs_note">(EFS mode)</string>
     <string name="manual_current_efs">Current modem: %1$s\n%2$s\nBase modem:\n%3$s\nConfig id: %4$s</string>

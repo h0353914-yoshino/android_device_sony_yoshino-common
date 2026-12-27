@@ -448,7 +448,7 @@ public class ManualSwitchActivity extends Activity {
                             if (carrier.configId != null && !writeConfigId(carrier)) {
                                 runOnUiThread(() -> Toast.makeText(this, R.string.manual_failed, Toast.LENGTH_LONG).show());
                             }
-                        });
+                        }, this::recreate);
                     }
                 })
                 .setNegativeButton(android.R.string.cancel, null)

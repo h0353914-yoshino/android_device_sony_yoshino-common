@@ -106,11 +106,11 @@ final class EfsSwitcher {
     }
 
     /**
-     * 顯示進度、寫入 EFS、等 modem 落檔後重開機；失敗則還原並呼叫 onFailed（可為 null）。
+     * 顯示進度、寫入 EFS、等 modem 落檔後只重啟基頻（不行才重開機）並呼叫 onRestarted；失敗則還原並呼叫 onFailed（兩者可為 null）。
      * 寫入成功後記下套用的設定檔並呼叫 onApplied（可為 null），之後才等待落檔。
      */
     static void applyAndReboot(Activity activity, File mbn, String mccList, String rebootReason,
-            Runnable onFailed, Runnable onApplied) {
+            Runnable onFailed, Runnable onApplied, Runnable onRestarted) {
         AlertDialog dialog = new AlertDialog.Builder(activity, R.style.AppDialog)
                 .setTitle(R.string.manual_efs_title)
                 .setMessage(R.string.manual_efs_working)
@@ -133,7 +133,20 @@ final class EfsSwitcher {
                 }
                 prefs(activity).edit().putBoolean(KEY_EFS_DIRTY, true).apply();
                 new Configurator(activity, null).saveConfigurationKey();
-                activity.getSystemService(PowerManager.class).reboot(rebootReason);
+                activity.runOnUiThread(() -> dialog.setMessage(activity.getString(R.string.manual_efs_restarting)));
+                if (!ModemHotApplier.restartModemSync(activity)) {
+                    activity.getSystemService(PowerManager.class).reboot(rebootReason);
+                    return;
+                }
+                activity.runOnUiThread(() -> {
+                    if (!activity.isDestroyed()) {
+                        dialog.dismiss();
+                    }
+                    Toast.makeText(activity, R.string.manual_hot_done, Toast.LENGTH_LONG).show();
+                    if (onRestarted != null) {
+                        onRestarted.run();
+                    }
+                });
             } else {
                 activity.runOnUiThread(() -> {
                     dialog.dismiss();

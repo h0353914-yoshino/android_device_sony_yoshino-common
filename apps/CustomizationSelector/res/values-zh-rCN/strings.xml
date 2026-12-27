@@ -19,7 +19,7 @@
     <string name="manual_current">当前 modem：%1$s\n配置 ID：%2$s</string>
     <string name="manual_button">应用</string>
     <string name="manual_confirm">要应用 %1$s 吗？</string>
-    <string name="manual_confirm_reboot">完成后会重启设备。</string>
+    <string name="manual_confirm_reboot">完成后只重启基带（失败时才重启设备）。</string>
     <string name="manual_hot_working">正在应用，无需重启…</string>
     <string name="manual_hot_done">modem 已应用</string>
     <string name="manual_missing">找不到 modem 文件：%1$s</string>
@@ -28,7 +28,8 @@
     <string name="manual_app_name">运营商切换</string>
     <string name="manual_efs_title">应用 EFS 文件</string>
     <string name="manual_efs_working">准备中…</string>
-    <string name="manual_efs_wait">EFS 已写入，%1$d 秒后重新启动…</string>
+    <string name="manual_efs_wait">EFS 已写入，%1$d 秒后重启基带…</string>
+    <string name="manual_efs_restarting">正在重启基带…</string>
     <string name="manual_efs_failed">写入 EFS 文件失败（已还原）</string>
     <string name="manual_efs_note">（EFS 模式）</string>
     <string name="manual_current_efs">当前 modem：%1$s\n%2$s\n基底 modem：\n%3$s\n配置 ID：%4$s</string>

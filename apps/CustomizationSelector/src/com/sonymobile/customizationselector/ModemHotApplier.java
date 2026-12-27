@@ -60,6 +60,8 @@ public final class ModemHotApplier {
     private static final long REPROBE_SETTLE_MS = 400;
     private static final long CARRIER_CHANGE_MIN_HOLD_MS = 3000;
     private static final long CARRIER_CHANGE_UI_TIMEOUT_MS = 35000;
+    private static final long RESTART_DETACH_DELAY_MS = 5000;
+    private static final long RESTART_REGISTER_TIMEOUT_MS = 60000;
     private static final int DATA_RESTORE_ATTEMPTS = 4;
     private static final long DATA_RESTORE_DELAY_MS = 3000;
     private static final long DATA_RESTORE_WAIT_MS = 8000;
@@ -634,6 +636,63 @@ public final class ModemHotApplier {
             }
             triggerPendingEvaluationIfNeeded(appContext);
         }
+    }
+
+    /**
+     * 只重啟基頻子系統（不改寫 fsg、不重開 Android），讓寫進 EFS 的設定生效。
+     * 不可在主執行緒呼叫。回傳 false 代表無法重啟，或有 SIM 卻沒有重新註冊。
+     */
+    static boolean restartModemSync(Context context) {
+        if (!canHotApply(context) || !sApplying.compareAndSet(false, true)) {
+            return false;
+        }
+        final Context appContext = context.getApplicationContext();
+        sPendingEvaluation.set(false);
+        beginCarrierNetworkChange(appContext);
+        boolean success = false;
+        try {
+            TelephonyManager tm = appContext.getSystemService(TelephonyManager.class);
+            boolean hasSim = tm != null && tm.getSimState() != TelephonyManager.SIM_STATE_ABSENT;
+            if (!STATE_IDLE.equals(SystemProperties.get(PROP_HOT_APPLY_REQ, STATE_IDLE))) {
+                SystemProperties.set(PROP_HOT_APPLY_REQ, STATE_IDLE);
+                sleepUninterruptibly(INIT_POLL_INTERVAL_MS);
+            }
+            SystemProperties.set(PROP_HOT_APPLY_REQ, STATE_REPROBE);
+            if (waitForInitDone()) {
+                // 等舊的註冊狀態消失，再確認基頻重新註冊
+                sleepUninterruptibly(RESTART_DETACH_DELAY_MS);
+                success = !hasSim || waitForRegistration(appContext);
+            }
+            CSLog.i(TAG, "Modem restart finished; success=" + success);
+        } catch (Exception e) {
+            CSLog.e(TAG, "Exception during modem restart", e);
+        } finally {
+            SystemProperties.set(PROP_HOT_APPLY_REQ, STATE_IDLE);
+            sApplying.set(false);
+            if (success) {
+                refreshStatus(appContext);
+                restoreMobileDataAsync(appContext);
+            }
+            endCarrierNetworkChange(appContext);
+            triggerPendingEvaluationIfNeeded(appContext);
+        }
+        return success;
+    }
+
+    private static boolean waitForRegistration(Context appContext) {
+        long deadline = SystemClock.elapsedRealtime() + RESTART_REGISTER_TIMEOUT_MS;
+        while (SystemClock.elapsedRealtime() < deadline) {
+            TelephonyManager tm = appContext.getSystemService(TelephonyManager.class);
+            int subId = SubscriptionManager.getDefaultDataSubscriptionId();
+            if (SubscriptionManager.isUsableSubIdValue(subId)) {
+                tm = tm.createForSubscriptionId(subId);
+            }
+            if (isWwanRegistered(tm.getServiceState())) {
+                return true;
+            }
+            sleepUninterruptibly(UICC_SETTLE_POLL_MS);
+        }
+        return false;
     }
 
     private static boolean waitForInitDone() {

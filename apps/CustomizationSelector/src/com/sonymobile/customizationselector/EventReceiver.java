@@ -40,6 +40,21 @@ public class EventReceiver extends BroadcastReceiver {
 
         String action = intent.getAction();
         if ("android.telephony.action.CARRIER_CONFIG_CHANGED".equals(action)) {
+            SimTrayObserver.ensureStarted(context);
+            if (subID != -1) {
+                ModemHotApplier.syncActiveDataSubId(context, subID);
+                ModemHotApplier.refreshCarrierNetworkChange(context, subID);
+            }
+            if (ModemHotApplier.isApplying()) {
+                if (subID != -1) {
+                    ModemHotApplier.markPendingEvaluation();
+                }
+                return;
+            }
+            if (subID == -1) {
+                CSLog.d(TAG, "Carrier config changed for absent/invalid SIM ignored");
+                return;
+            }
             CSLog.d(TAG, "Carrier config changed received");
 
             if (CommonUtil.isDefaultDataSlot(context, getSubId(context, intent))) {
@@ -49,6 +64,7 @@ public class EventReceiver extends BroadcastReceiver {
                 context.startService(service);
             }
         } else if ("android.intent.action.BOOT_COMPLETED".equals(action)) {
+            SimTrayObserver.ensureStarted(context);
             if (CommonUtil.isDualSim(context)) {
                 DSDataSubContentJob.scheduleJob(context);
             }

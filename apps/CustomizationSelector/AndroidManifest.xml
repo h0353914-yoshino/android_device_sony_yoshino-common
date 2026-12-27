@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.REBOOT" />
     <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
     <uses-permission android:name="android.permission.MODIFY_PHONE_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="com.sonymobile.permission.TRIMAREA" />
     <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" />
     <uses-permission android:name="android.permission.MASTER_CLEAR" />
@@ -18,6 +20,8 @@
     <uses-permission android:name="com.sonymobile.customizationselector.permission.DIAG_EFS" />
 
     <application
+        android:name="com.sonymobile.customizationselector.CustomizationSelectorApplication"
+        android:persistent="true"
         android:allowBackup="false"
         android:icon="@drawable/ic_settings_carrier_switch"
         android:directBootAware="true"

@@ -296,4 +296,7 @@
           <item>battery</item>
           <item>sensors_off</item>
      </string-array>
+
+    <!-- Is the device capable of hot swapping an ICC Card -->
+    <bool name="config_hotswapCapable">true</bool>
 </resources>

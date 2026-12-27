@@ -2,6 +2,10 @@ package com.sonymobile.customizationselector;
 
 import android.content.Context;
 import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -18,13 +22,17 @@ import android.text.TextUtils;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Applies a queued Sony modem configuration live without rebooting Android,
  * without toggling Aeroplane Mode, and without disabling Wi-Fi or Bluetooth.
  *
- * Uses TelephonyRegistryManager.notifyCarrierNetworkChange so SystemUI
+ * Uses TelephonyManager.setSimPowerStateForSlot for UICC-only SIM tray
+ * reprobing, TelephonyRegistryManager.notifyCarrierNetworkChange so SystemUI
  * displays the smooth carrier-switching indicator instead of the '!' cutout
  * during hot swaps, and TelephonyRegistryManager.notifyActiveDataSubIdChanged
  * so SystemUI never gets stuck on a stale activeDataSubId (-1) after a swap.
@@ -38,13 +46,23 @@ public final class ModemHotApplier {
     private static final String PROP_HOT_APPLY_STATE = "vendor.somc.modem.hot_apply_state";
     private static final String STATE_IDLE = "idle";
     private static final String STATE_APPLY = "apply";
+    private static final String STATE_REPROBE = "reprobe";
     private static final String STATE_DONE = "done";
 
+    private static final long UICC_POWER_TIMEOUT_MS = 3500;
+    private static final long UICC_POWER_OFF_HOLD_MS = 150;
+    private static final long UICC_POWER_UP_INITIAL_DELAY_MS = 250;
+    private static final long UICC_SETTLE_TIMEOUT_MS = 3000;
+    private static final long UICC_SETTLE_POLL_MS = 150;
     private static final long INIT_HOT_APPLY_TIMEOUT_MS = 15000;
     private static final long INIT_POLL_INTERVAL_MS = 100;
     private static final long MODEM_BOOT_SETTLE_MS = 1200;
+    private static final long REPROBE_SETTLE_MS = 400;
     private static final long CARRIER_CHANGE_MIN_HOLD_MS = 3000;
     private static final long CARRIER_CHANGE_UI_TIMEOUT_MS = 35000;
+    private static final int DATA_RESTORE_ATTEMPTS = 4;
+    private static final long DATA_RESTORE_DELAY_MS = 3000;
+    private static final long DATA_RESTORE_WAIT_MS = 8000;
 
     private static final AtomicBoolean sApplying = new AtomicBoolean(false);
     private static final AtomicBoolean sPendingEvaluation = new AtomicBoolean(false);
@@ -329,6 +347,211 @@ public final class ModemHotApplier {
                 sMainHandler.post(() -> callback.onComplete(result));
             }
         }, "ModemHotApplier").start();
+    }
+
+    /**
+     * Reprobes the SIM slot after a physical tray insertion without rebooting
+     * Android and without toggling Aeroplane Mode, Wi-Fi, or Bluetooth.
+     */
+    public static void reprobeSimAsync(Context context) {
+        final Context appContext = context.getApplicationContext();
+        new Thread(() -> reprobeSimSync(appContext), "ModemSimReprobe").start();
+    }
+
+    private static void reprobeSimSync(Context appContext) {
+        if (!canHotApply(appContext)) {
+            return;
+        }
+        if (!sApplying.compareAndSet(false, true)) {
+            CSLog.w(TAG, "Modem operation already in progress; skipping SIM reprobe");
+            return;
+        }
+
+        sPendingEvaluation.set(false);
+        beginCarrierNetworkChange(appContext);
+
+        try {
+            if (tryUiccPowerCycle(appContext)) {
+                CSLog.i(TAG, "Zero-disruption UICC power cycle succeeded");
+                TelephonyManager tm = appContext.getSystemService(TelephonyManager.class);
+                if (tm != null && tm.getSimState() == TelephonyManager.SIM_STATE_ABSENT) {
+                    endCarrierNetworkChange(appContext);
+                } else {
+                    restoreMobileDataAsync(appContext);
+                }
+                return;
+            }
+
+            CSLog.i(TAG, "UICC power cycle did not settle; falling back to modem subsystem reprobe");
+            if (!STATE_IDLE.equals(SystemProperties.get(PROP_HOT_APPLY_REQ, STATE_IDLE))) {
+                SystemProperties.set(PROP_HOT_APPLY_REQ, STATE_IDLE);
+                sleepUninterruptibly(INIT_POLL_INTERVAL_MS);
+            }
+            SystemProperties.set(PROP_HOT_APPLY_REQ, STATE_REPROBE);
+            if (!waitForInitDone()) {
+                CSLog.e(TAG, "Timed out waiting for init SIM reprobe completion (state="
+                        + SystemProperties.get(PROP_HOT_APPLY_STATE, "") + ")");
+            } else {
+                CSLog.i(TAG, "Init SIM reprobe completed");
+                restoreMobileDataAsync(appContext);
+            }
+            SystemProperties.set(PROP_HOT_APPLY_REQ, STATE_IDLE);
+            sleepUninterruptibly(REPROBE_SETTLE_MS);
+        } catch (Exception e) {
+            CSLog.e(TAG, "Exception during SIM reprobe", e);
+        } finally {
+            try {
+                if (!STATE_IDLE.equals(SystemProperties.get(PROP_HOT_APPLY_REQ, STATE_IDLE))) {
+                    SystemProperties.set(PROP_HOT_APPLY_REQ, STATE_IDLE);
+                }
+            } catch (Exception ignored) {
+            }
+            sApplying.set(false);
+            triggerPendingEvaluationIfNeeded(appContext);
+        }
+    }
+
+    /**
+     * 單卡機插回 SIM 後，框架不一定會把原有的網路要求移回卡槽，行動數據要等到
+     * 有新的要求才會建立。這裡提出一個行動網路要求，連上後立即釋放。
+     */
+    private static void restoreMobileDataAsync(Context appContext) {
+        new Thread(() -> restoreMobileData(appContext), "ModemDataRestore").start();
+    }
+
+    private static void restoreMobileData(Context appContext) {
+        ConnectivityManager cm = appContext.getSystemService(ConnectivityManager.class);
+        TelephonyManager tm = appContext.getSystemService(TelephonyManager.class);
+        if (cm == null || tm == null) {
+            return;
+        }
+        NetworkRequest request = new NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build();
+        // 預設數據卡要等 SIM 載入後才會選定，太早提出的要求不會生效，所以重試
+        for (int attempt = 1; attempt <= DATA_RESTORE_ATTEMPTS; attempt++) {
+            sleepUninterruptibly(DATA_RESTORE_DELAY_MS);
+            int subId = SubscriptionManager.getDefaultDataSubscriptionId();
+            if (SubscriptionManager.isUsableSubIdValue(subId)
+                    && !tm.createForSubscriptionId(subId).isDataEnabled()) {
+                return;
+            }
+            CountDownLatch latch = new CountDownLatch(1);
+            ConnectivityManager.NetworkCallback callback =
+                    new ConnectivityManager.NetworkCallback() {
+                        @Override
+                        public void onAvailable(Network network) {
+                            latch.countDown();
+                        }
+                    };
+            try {
+                cm.requestNetwork(request, callback);
+                try {
+                    if (latch.await(DATA_RESTORE_WAIT_MS, TimeUnit.MILLISECONDS)) {
+                        CSLog.i(TAG, "Mobile data restored (attempt " + attempt + ")");
+                        return;
+                    }
+                } finally {
+                    cm.unregisterNetworkCallback(callback);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            } catch (RuntimeException e) {
+                CSLog.w(TAG, "Failed to request mobile network: " + e);
+                return;
+            }
+        }
+        CSLog.w(TAG, "Mobile data did not come back after SIM reprobe");
+    }
+
+    /**
+     * Cycles UICC slot power via RIL setSimCardPower (qcril_qmi_uim_power_down /
+     * qcril_qmi_uim_power_up) without restarting MPSS.
+     */
+    private static boolean tryUiccPowerCycle(Context appContext) {
+        TelephonyManager tm = appContext.getSystemService(TelephonyManager.class);
+        if (tm == null) {
+            return false;
+        }
+        int slotCount = Math.max(1, tm.getActiveModemCount());
+        boolean allSlotsSettled = true;
+
+        for (int slot = 0; slot < slotCount; slot++) {
+            int downResult = setSimPowerStateSync(tm, slot, TelephonyManager.CARD_POWER_DOWN);
+            CSLog.d(TAG, "UICC slot " + slot + " CARD_POWER_DOWN result=" + downResult);
+            if (downResult != TelephonyManager.SET_SIM_POWER_STATE_SUCCESS
+                    && downResult != TelephonyManager.SET_SIM_POWER_STATE_ALREADY_IN_STATE) {
+                allSlotsSettled = false;
+                continue;
+            }
+
+            sleepUninterruptibly(UICC_POWER_OFF_HOLD_MS);
+
+            int upResult = setSimPowerStateSync(tm, slot, TelephonyManager.CARD_POWER_UP);
+            CSLog.d(TAG, "UICC slot " + slot + " CARD_POWER_UP result=" + upResult);
+            if (upResult == TelephonyManager.SET_SIM_POWER_STATE_NOT_SUPPORTED
+                    || upResult == TelephonyManager.SET_SIM_POWER_STATE_MODEM_ERROR
+                    || upResult < 0) {
+                allSlotsSettled = false;
+                continue;
+            }
+
+            if (!waitForSlotSettled(tm, slot)) {
+                CSLog.w(TAG, "UICC slot " + slot + " did not settle cleanly after power cycle"
+                        + " (state=" + tm.getSimState(slot) + ")");
+                allSlotsSettled = false;
+            }
+        }
+        return allSlotsSettled;
+    }
+
+    private static int setSimPowerStateSync(TelephonyManager tm, int slotIndex, int powerState) {
+        final CountDownLatch latch = new CountDownLatch(1);
+        final AtomicInteger result = new AtomicInteger(-1);
+        try {
+            tm.setSimPowerStateForSlot(slotIndex, powerState, Runnable::run, res -> {
+                result.set(res != null ? res : -1);
+                latch.countDown();
+            });
+            if (!latch.await(UICC_POWER_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
+                CSLog.w(TAG, "Timed out waiting for setSimPowerStateForSlot("
+                        + slotIndex + ", " + powerState + ")");
+                return -1;
+            }
+            return result.get();
+        } catch (Exception e) {
+            CSLog.w(TAG, "setSimPowerStateForSlot failed: " + e);
+            return -1;
+        }
+    }
+
+    private static boolean waitForSlotSettled(TelephonyManager tm, int slotIndex) {
+        sleepUninterruptibly(UICC_POWER_UP_INITIAL_DELAY_MS);
+        long deadline = SystemClock.elapsedRealtime() + UICC_SETTLE_TIMEOUT_MS;
+        while (SystemClock.elapsedRealtime() < deadline) {
+            int state = tm.getSimState(slotIndex);
+            if (isCardActiveSimState(state)) {
+                CSLog.d(TAG, "UICC slot " + slotIndex + " settled to active state=" + state);
+                return true;
+            }
+            sleepUninterruptibly(UICC_SETTLE_POLL_MS);
+        }
+        int finalState = tm.getSimState(slotIndex);
+        boolean settled = isCardActiveSimState(finalState)
+                || finalState == TelephonyManager.SIM_STATE_ABSENT;
+        if (settled) {
+            CSLog.d(TAG, "UICC slot " + slotIndex + " settled to final state=" + finalState);
+        }
+        return settled;
+    }
+
+    private static boolean isCardActiveSimState(int simState) {
+        return simState == TelephonyManager.SIM_STATE_READY
+                || simState == TelephonyManager.SIM_STATE_PIN_REQUIRED
+                || simState == TelephonyManager.SIM_STATE_PUK_REQUIRED
+                || simState == TelephonyManager.SIM_STATE_NETWORK_LOCKED;
     }
 
     /**

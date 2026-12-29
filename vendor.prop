@@ -121,6 +121,9 @@ vendor.video.disable.ubwc=1
 # Perf
 ro.vendor.extension_library=libqti-perfd-client.so
 
+# PPS
+persist.vendor.pps.power_limit_w=15
+
 # Radio
 persist.vendor.radio.add_power_save=1
 persist.vendor.radio.apm_sim_not_pwdn=1

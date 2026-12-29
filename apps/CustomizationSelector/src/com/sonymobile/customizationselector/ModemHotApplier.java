@@ -65,6 +65,7 @@ public final class ModemHotApplier {
     private static final int DATA_RESTORE_ATTEMPTS = 4;
     private static final long DATA_RESTORE_DELAY_MS = 3000;
     private static final long DATA_RESTORE_WAIT_MS = 8000;
+    private static final long IMS_CHECK_DELAY_MS = 10000;
 
     private static final AtomicBoolean sApplying = new AtomicBoolean(false);
     private static final AtomicBoolean sPendingEvaluation = new AtomicBoolean(false);
@@ -77,6 +78,7 @@ public final class ModemHotApplier {
     private static int sCarrierChangeSubId = SubscriptionManager.INVALID_SUBSCRIPTION_ID;
     private static long sCarrierChangeStartedAtMs;
     private static Runnable sCarrierChangeTimeoutRunnable;
+    private static ConnectivityManager.NetworkCallback sImsNetworkCallback;
 
     private static final class ServiceStateMonitor extends TelephonyCallback
             implements TelephonyCallback.ServiceStateListener {
@@ -379,7 +381,7 @@ public final class ModemHotApplier {
                 if (tm != null && tm.getSimState() == TelephonyManager.SIM_STATE_ABSENT) {
                     endCarrierNetworkChange(appContext);
                 } else {
-                    restoreMobileDataAsync(appContext);
+                    recoverAfterSimInsert(appContext);
                 }
                 return;
             }
@@ -395,7 +397,7 @@ public final class ModemHotApplier {
                         + SystemProperties.get(PROP_HOT_APPLY_STATE, "") + ")");
             } else {
                 CSLog.i(TAG, "Init SIM reprobe completed");
-                restoreMobileDataAsync(appContext);
+                recoverAfterSimInsert(appContext);
             }
             SystemProperties.set(PROP_HOT_APPLY_REQ, STATE_IDLE);
             sleepUninterruptibly(REPROBE_SETTLE_MS);
@@ -411,6 +413,92 @@ public final class ModemHotApplier {
             sApplying.set(false);
             triggerPendingEvaluationIfNeeded(appContext);
         }
+    }
+
+    /**
+     * 實際插回 SIM 後，IMS 的網路要求會在幾秒後被取消且不再提出，VoLTE 因此不會回來。
+     * 恢復行動數據後若 IMS 仍未註冊，由本程式提出 IMS 網路要求並保留到下次拔卡。
+     */
+    private static void recoverAfterSimInsert(Context appContext) {
+        restoreMobileData(appContext);
+        requestImsIfUnregistered(appContext);
+    }
+
+    /**
+     * 開機時等行動數據第一次連上，再比照插回 SIM 的做法處理。
+     * 不可在行動數據連上前就提出 IMS 網路要求，否則基頻不會註冊 IMS。
+     */
+    static void ensureImsAfterBoot(Context context) {
+        Context appContext = context.getApplicationContext();
+        ConnectivityManager cm = appContext.getSystemService(ConnectivityManager.class);
+        if (cm == null) {
+            return;
+        }
+        NetworkRequest cellular = new NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build();
+        cm.registerNetworkCallback(cellular, new ConnectivityManager.NetworkCallback() {
+            private boolean mHandled;
+
+            @Override
+            public void onAvailable(Network network) {
+                if (mHandled) {
+                    return;
+                }
+                mHandled = true;
+                cm.unregisterNetworkCallback(this);
+                new Thread(() -> requestImsIfUnregistered(appContext), "ImsBootCheck").start();
+            }
+        });
+    }
+
+    private static void requestImsIfUnregistered(Context appContext) {
+        sleepUninterruptibly(IMS_CHECK_DELAY_MS);
+
+        TelephonyManager tm = appContext.getSystemService(TelephonyManager.class);
+        int subId = CommonUtil.getDefaultSubId(appContext);
+        if (tm == null || !SubscriptionManager.isUsableSubIdValue(subId)) {
+            return;
+        }
+        try {
+            if (!tm.createForSubscriptionId(subId).isImsRegistered(subId)) {
+                holdImsNetwork(appContext);
+            }
+        } catch (RuntimeException e) {
+            CSLog.w(TAG, "Failed to request IMS network: " + e);
+        }
+    }
+
+    private static synchronized void holdImsNetwork(Context appContext) {
+        ConnectivityManager cm = appContext.getSystemService(ConnectivityManager.class);
+        if (cm == null || sImsNetworkCallback != null) {
+            return;
+        }
+        NetworkRequest request = new NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_IMS)
+                .build();
+        ConnectivityManager.NetworkCallback callback = new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onAvailable(Network network) {
+                CSLog.i(TAG, "IMS network available: " + network);
+            }
+        };
+        CSLog.i(TAG, "Requesting IMS network");
+        cm.requestNetwork(request, callback);
+        sImsNetworkCallback = callback;
+    }
+
+    /** 拔卡時釋放保留的 IMS 網路要求。 */
+    static synchronized void releaseImsNetwork(Context context) {
+        ConnectivityManager cm = context.getSystemService(ConnectivityManager.class);
+        if (cm == null || sImsNetworkCallback == null) {
+            return;
+        }
+        CSLog.i(TAG, "Releasing IMS network request");
+        cm.unregisterNetworkCallback(sImsNetworkCallback);
+        sImsNetworkCallback = null;
     }
 
     /**

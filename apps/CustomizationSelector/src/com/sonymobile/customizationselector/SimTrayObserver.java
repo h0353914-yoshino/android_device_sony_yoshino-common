@@ -67,6 +67,7 @@ public final class SimTrayObserver extends UEventObserver {
         if (state.startsWith(STATE_SIM_REMOVED)) {
             mHandler.removeCallbacks(mReprobeRunnable);
             mRetryCount = 0;
+            ModemHotApplier.releaseImsNetwork(mAppContext);
         } else if (state.startsWith(STATE_SIM_INSERTED)) {
             mHandler.removeCallbacks(mReprobeRunnable);
             mRetryCount = 0;

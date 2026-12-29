@@ -262,7 +262,7 @@ final class EfsSwitcher {
     }
 
     /** 寫命令檔、呼叫 native 批次、回傳結果文字。 */
-    private static String run(Context context, String cmd) throws IOException {
+    static synchronized String run(Context context, String cmd) throws IOException {
         File dir = context.getFilesDir();
         File result = new File(dir, "efs_result.txt");
         result.delete();

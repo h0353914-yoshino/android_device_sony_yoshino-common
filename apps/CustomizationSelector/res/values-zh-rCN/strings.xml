@@ -54,4 +54,9 @@
     <string name="status_line_config">配置：%1$s</string>
     <string name="status_line_cust">定制 ID：%1$s</string>
     <string name="status_disable_notification">关闭通知</string>
+    <string name="ims_snr_label">IMS 的 LTE SNR 门限</string>
+    <string name="ims_snr_apply">应用</string>
+    <string name="ims_snr_invalid">请输入 0 到 200</string>
+    <string name="ims_snr_applying">应用中…若数值不同约需一分钟</string>
+    <string name="ims_snr_done">已保存，重启后生效</string>
 </resources>

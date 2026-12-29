@@ -232,8 +232,42 @@ public class ManualSwitchActivity extends Activity {
             });
             menu.show();
         });
+        setUpImsSnr();
         populateList("");
         refreshDetect();
+    }
+
+    /** IMS 的 LTE SNR 門檻：按套用後儲存，和基頻現值不同就寫入並重啟基頻。 */
+    private void setUpImsSnr() {
+        EditText input = findViewById(R.id.ims_snr_value);
+        input.setText(String.valueOf(ImsSnrThreshold.get(this)));
+        findViewById(R.id.ims_snr_apply).setOnClickListener(v -> {
+            int value;
+            try {
+                value = Integer.parseInt(input.getText().toString().trim());
+            } catch (NumberFormatException e) {
+                value = -1;
+            }
+            if (value < 0 || value > ImsSnrThreshold.MAX_VALUE) {
+                Toast.makeText(this, R.string.ims_snr_invalid, Toast.LENGTH_LONG).show();
+                return;
+            }
+            ImsSnrThreshold.set(this, value);
+            AlertDialog dialog = new AlertDialog.Builder(this, R.style.AppDialog)
+                    .setMessage(R.string.ims_snr_applying)
+                    .setCancelable(false)
+                    .show();
+            new Thread(() -> {
+                boolean ok = ImsSnrThreshold.apply(getApplicationContext());
+                runOnUiThread(() -> {
+                    if (!isDestroyed()) {
+                        dialog.dismiss();
+                    }
+                    Toast.makeText(getApplicationContext(),
+                            ok ? R.string.ims_snr_done : R.string.manual_failed, Toast.LENGTH_LONG).show();
+                });
+            }, "ims-snr-apply").start();
+        });
     }
 
     private void toggleDetectOptions() {

@@ -57,4 +57,9 @@
     <string name="status_line_config">Config: %1$s</string>
     <string name="status_line_cust">Cust ID: %1$s</string>
     <string name="status_disable_notification">Turn off notification</string>
+    <string name="ims_snr_label">IMS LTE SNR threshold</string>
+    <string name="ims_snr_apply">Apply</string>
+    <string name="ims_snr_invalid">Enter 0 to 200</string>
+    <string name="ims_snr_applying">Applying… this takes about a minute if the value differs</string>
+    <string name="ims_snr_done">Saved. Takes effect after a reboot</string>
 </resources>

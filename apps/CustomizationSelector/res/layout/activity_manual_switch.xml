@@ -158,6 +158,35 @@
             </LinearLayout>
         </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ims_snr_label"
+                android:textAppearance="@android:style/TextAppearance.Material.Body1"
+                android:textColor="@color/textColor" />
+
+            <EditText
+                android:id="@+id/ims_snr_value"
+                android:layout_width="64dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:inputType="number"
+                android:maxLength="3"
+                android:singleLine="true" />
+
+            <Button
+                android:id="@+id/ims_snr_apply"
+                style="@style/CompactButton"
+                android:layout_marginStart="12dp"
+                android:text="@string/ims_snr_apply" />
+        </LinearLayout>
+
         <EditText
             android:id="@+id/search_modem"
             android:layout_width="match_parent"

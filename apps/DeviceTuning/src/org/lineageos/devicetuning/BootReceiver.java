@@ -24,6 +24,8 @@ public class BootReceiver extends BroadcastReceiver {
         if (!Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(intent.getAction())) {
             return;
         }
+        // 要在寫入 pending 之前，才分得出是不是全新安裝
+        Tuning.initProfiles(context);
         if (Tuning.prefs(context).getBoolean("pending", false)) {
             Tuning.revertToStock(context);
             return;

@@ -138,18 +138,31 @@ final class Tuning {
     static final String KEY_CPU = "cpu_profile";
     static final String KEY_GPU = "gpu_profile";
 
-    /** CPU 檔位；沒存過設定時預設為「省電（不超頻）」。 */
-    static int cpuProfile(Context context) {
+    /**
+     * 把檔位寫進設定。全新安裝用原廠；舊版安裝（設定檔已有內容但沒存過檔位）
+     * 維持原本預設的降壓。
+     */
+    static void initProfiles(Context context) {
         SharedPreferences p = prefs(context);
-        // 舊版只有一個共用的 "profile"
-        return p.getInt(KEY_CPU, p.getInt("profile", PROFILE_UV));
+        if (p.contains(KEY_CPU) && p.contains(KEY_GPU)) {
+            return;
+        }
+        int fallback = p.getAll().isEmpty() ? PROFILE_STOCK : PROFILE_UV;
+        int legacy = p.getInt("profile", fallback);
+        p.edit()
+                .putInt(KEY_CPU, p.getInt(KEY_CPU, legacy))
+                .putInt(KEY_GPU, p.getInt(KEY_GPU, legacy == PROFILE_FB48 ? PROFILE_UV : legacy))
+                .commit();
     }
 
-    /** GPU 檔位；GPU 沒有超頻，舊版的「降壓加超頻」等同降壓。 */
+    /** CPU 檔位；預設為原廠。 */
+    static int cpuProfile(Context context) {
+        return prefs(context).getInt(KEY_CPU, PROFILE_STOCK);
+    }
+
+    /** GPU 檔位；預設為原廠。 */
     static int gpuProfile(Context context) {
-        SharedPreferences p = prefs(context);
-        int legacy = p.getInt("profile", PROFILE_UV);
-        return p.getInt(KEY_GPU, legacy == PROFILE_FB48 ? PROFILE_UV : legacy);
+        return prefs(context).getInt(KEY_GPU, PROFILE_STOCK);
     }
 
     static boolean isStock(Context context) {

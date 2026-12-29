@@ -1,0 +1,8 @@
+type yoshino_modem_profile, domain;
+type yoshino_modem_profile_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(yoshino_modem_profile)
+
+# QMI WDS over QRTR
+allow yoshino_modem_profile self:qipcrtr_socket create_socket_perms_no_ioctl;
+allow yoshino_modem_profile self:socket create_socket_perms_no_ioctl;

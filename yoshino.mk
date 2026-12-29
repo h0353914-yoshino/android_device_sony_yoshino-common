@@ -128,6 +128,10 @@ PRODUCT_PACKAGES += \
     Tag \
     yoshino_i2c_probe
 
+# Modem profile
+PRODUCT_PACKAGES += \
+    yoshino_modem_profile
+
 # FeliCa
 PRODUCT_PACKAGES += \
     felica_access.xml \

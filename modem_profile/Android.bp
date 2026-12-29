@@ -1,0 +1,16 @@
+//
+// SPDX-FileCopyrightText: 2026 The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_binary {
+    name: "yoshino_modem_profile",
+    vendor: true,
+    srcs: ["modem_profile.c"],
+    init_rc: ["yoshino_modem_profile.rc"],
+    shared_libs: ["liblog"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}

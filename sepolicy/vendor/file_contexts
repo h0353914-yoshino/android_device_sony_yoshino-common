@@ -51,6 +51,8 @@
 # Glove mode
 /sys/devices/virtual/input/clearpad/glove                 u:object_r:sysfs_touch_glove_mode:s0
 /sys/devices/virtual/input/input[0-9]+/glove              u:object_r:sysfs_touch_glove_mode:s0
+/sys/devices/virtual/input/clearpad/wakeup_gesture      u:object_r:sysfs_touch_wakeup:s0
+/sys/devices/virtual/input/input[0-9]+/wakeup_gesture   u:object_r:sysfs_touch_wakeup:s0
 
 # HALs
 /(vendor|system/vendor)/bin/hw/android\.hardware\.drm@1\.1-service\.widevine                    u:object_r:hal_drm_widevine_exec:s0

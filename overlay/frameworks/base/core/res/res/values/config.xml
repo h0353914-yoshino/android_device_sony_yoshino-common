@@ -20,6 +20,9 @@
      <!-- If this is true, the screen will come on when you unplug usb/power/whatever. -->
      <bool name="config_unplugTurnsOnScreen">true</bool>
 
+    <!-- 支援雙擊喚醒 (clearpad wakeup_gesture) -->
+    <bool name="config_supportDoubleTapWake">true</bool>
+
      <!-- Is the notification LED intrusive? Used to decide if there should be a disable option -->
      <bool name="config_intrusiveNotificationLed">true</bool>
 

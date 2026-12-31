@@ -460,6 +460,10 @@ on post-fs-data
     # Start clearpad_post_probe when filesystem is available for fwflash
     write /sys/devices/virtual/input/clearpad/post_probe_start 1
 
+    # Clearpad (Double tap to wake), node is created by post probe
+    wait /sys/devices/virtual/input/clearpad/wakeup_gesture 2
+    restorecon /sys/devices/virtual/input/clearpad/wakeup_gesture
+
     # keep that at the end of on post-fs-data
     # Set indication (checked by vold) that we have finished this action
     setprop vold.post_fs_data_done 1

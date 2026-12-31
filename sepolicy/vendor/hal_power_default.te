@@ -23,3 +23,6 @@ allow hal_power_default system_server:process setsched;
 # To write the vendor_sched QoS, rampup and tgid type nodes
 allow hal_power_default proc_vendor_sched:dir search;
 allow hal_power_default proc_vendor_sched:file rw_file_perms;
+
+# Double tap to wake
+allow hal_power_default sysfs_touch_wakeup:file rw_file_perms;

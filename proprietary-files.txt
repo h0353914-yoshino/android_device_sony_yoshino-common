@@ -44,10 +44,8 @@ vendor/lib/rfsa/adsp/libvpp_svc_skel.so
 vendor/etc/acdbdata/Sony/Sony_yoshino_Bluetooth_cal.acdb
 vendor/etc/acdbdata/Sony/Sony_yoshino_General_cal.acdb
 vendor/etc/acdbdata/Sony/Sony_yoshino_Global_cal.acdb
-vendor/etc/acdbdata/Sony/Sony_yoshino_Handset_cal.acdb
 vendor/etc/acdbdata/Sony/Sony_yoshino_Hdmi_cal.acdb
 vendor/etc/acdbdata/Sony/Sony_yoshino_Headset_cal.acdb
-vendor/etc/acdbdata/Sony/Sony_yoshino_Speaker_cal.acdb
 vendor/etc/acdbdata/Sony/workspaceFile_Sony_yoshino.qwsp
 
 # ANT+ - from mermaid - 53.1.A.3.105

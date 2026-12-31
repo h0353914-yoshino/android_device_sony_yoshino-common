@@ -114,6 +114,9 @@ blob_fixups: blob_fixups_user_type = {
         .add_needed('libhidlbase_shim.so'),
     ('vendor/lib/libwvhidl.so', 'vendor/lib64/libwvhidl.so'): blob_fixup()
         .add_needed('libcrypto_shim.so'),
+    'vendor/lib64/libril-qc-hal-qmi.so': blob_fixup()
+        .sig_replace('ea 97 40 b9 aa 03 1d 38 aa 13 1d 38',
+                     '2a 20 80 52 aa 03 1d 78 aa 43 1e 78'),
     'vendor/lib64/libsdm-color.so': blob_fixup()
         .binary_regex_replace(b'/mnt/vendor/persist/display', b'/vendor/etc' + b'\x00' * 16),
 }  # fmt: skip

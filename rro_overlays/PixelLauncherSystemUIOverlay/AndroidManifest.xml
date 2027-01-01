@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- 只在 ro.yoshino.pixel_launcher=true（GApps 把 Launcher3 換成 Pixel Launcher）時載入 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lineageos.overlay.yoshino.systemui.pixellauncher">
+    <application android:hasCode="false" />
+    <overlay
+        android:targetPackage="com.android.systemui"
+        android:isStatic="true"
+        android:priority="1"
+        android:requiredSystemPropertyName="ro.yoshino.pixel_launcher"
+        android:requiredSystemPropertyValue="true" />
+</manifest>

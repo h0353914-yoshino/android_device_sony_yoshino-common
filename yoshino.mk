@@ -159,6 +159,11 @@ DEVICE_PACKAGE_OVERLAYS += \
 
 PRODUCT_ENFORCE_RRO_TARGETS := *
 
+# GApps 換成 Pixel Launcher 時，讓 SystemUI 指向它
+PRODUCT_PACKAGES += \
+    PixelLauncherSystemUIOverlay \
+    yoshino_pixel_launcher_detect
+
 # Fingerprint
 PRODUCT_PACKAGES += \
     fingerprint-service.sony

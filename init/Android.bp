@@ -82,3 +82,10 @@ prebuilt_etc {
     sub_dir: "init",
     vendor: true,
 }
+
+sh_binary {
+    name: "yoshino_pixel_launcher_detect",
+    src: "yoshino_pixel_launcher_detect.sh",
+    init_rc: ["yoshino_pixel_launcher_detect.rc"],
+    system_ext_specific: true,
+}

@@ -1,0 +1,9 @@
+service yoshino_launcher_detect /system_ext/bin/yoshino_pixel_launcher_detect
+    user system
+    group system
+    disabled
+    oneshot
+
+# 必須在 PackageManager 掃描覆蓋層（zygote 啟動後）之前完成
+on post-fs-data
+    exec_start yoshino_launcher_detect

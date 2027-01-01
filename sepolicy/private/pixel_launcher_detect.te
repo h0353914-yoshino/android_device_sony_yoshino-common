@@ -1,0 +1,12 @@
+type yoshino_launcher_detect, domain, coredomain;
+type yoshino_launcher_detect_exec, exec_type, file_type, system_file_type;
+
+init_daemon_domain(yoshino_launcher_detect)
+
+allow yoshino_launcher_detect shell_exec:file rx_file_perms;
+allow yoshino_launcher_detect toolbox_exec:file rx_file_perms;
+
+system_internal_prop(yoshino_launcher_prop)
+set_prop(yoshino_launcher_detect, yoshino_launcher_prop)
+# zygote、system_server 解析覆蓋層清單時要讀
+get_prop(coredomain, yoshino_launcher_prop)
